@@ -1,4 +1,4 @@
-name: jusnity-first-login-mfa-enrollment-lab
+name: jusnity-first-login-mfa-enrollment-lab-main
 
 services:
   # 模擬の ID プロバイダー（IdP）。社員の ID トークンを発行する。演習で直す対象ではない

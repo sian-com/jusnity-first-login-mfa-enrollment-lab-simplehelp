@@ -173,3 +173,6 @@ def main(run):
     except CannotJudge as e:
         print(f"  ERROR (cannot judge): {e}", flush=True)
         sys.exit(2)
+    except Exception as e:  # 応答の形が違うときなど。終了コード 1（期待と違う）と混ざらないようにする
+        print(f"  ERROR (cannot judge): unexpected answer: {type(e).__name__}: {e}", flush=True)
+        sys.exit(2)
