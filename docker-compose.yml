@@ -1,0 +1,39 @@
+name: jusnity-first-login-mfa-enrollment-lab
+
+services:
+  # 模擬の ID プロバイダー（IdP）。社員の ID トークンを発行する。演習で直す対象ではない
+  idp:
+    build: ./idp
+    environment:
+      LAB_ISSUER: ${LAB_ISSUER:-https://id.example.invalid}
+      LAB_CLIENT_ID: ${LAB_CLIENT_ID:-lab-maintenance-portal}
+      LAB_DIRECTORY_SECRET: ${LAB_DIRECTORY_SECRET:-lab-directory-demo-secret}
+      LAB_ADMIN_SECRET: ${LAB_ADMIN_SECRET:-lab-admin-demo-secret}
+      LAB_OPERATOR_SECRET: ${LAB_OPERATOR_SECRET:-lab-operator-demo-secret}
+      LAB_VIEWER_SECRET: ${LAB_VIEWER_SECRET:-lab-viewer-demo-secret}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:${LAB_IDP_PORT:-51421}:8000"
+
+  # 架空の遠隔保守ポータル
+  portal:
+    build: ./app
+    environment:
+      LAB_ISSUER: ${LAB_ISSUER:-https://id.example.invalid}
+      LAB_CLIENT_ID: ${LAB_CLIENT_ID:-lab-maintenance-portal}
+      LAB_JWKS_URL: http://idp:8000/jwks
+      LAB_ADMIN_TOTP: ${LAB_ADMIN_TOTP:-LABADMINDEMOTOTP234567LABADMIN22}
+      LAB_OPERATOR_TOTP: ${LAB_OPERATOR_TOTP:-LABOPERATORDEMOTOTP234567LABOPER}
+      LAB_VIEWER_TOTP: ${LAB_VIEWER_TOTP:-LABVIEWERDEMOTOTP234567LABVIEWER}
+    depends_on:
+      - idp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:${LAB_PORT:-51420}:8000"
+    volumes:
+      - portal_data:/data
+
+volumes:
+  portal_data:
